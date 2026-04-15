@@ -1,0 +1,29 @@
+spring.application.name=auth-service
+# Server Configuration
+server.port=8085
+
+# Eureka Client Configuration
+#eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+eureka.client.register-with-eureka=true
+eureka.client.fetch-registry=true
+eureka.instance.prefer-ip-address=true
+
+# JWT Configuration
+jwt.secret=adsfj234234jljdfflkjasdfj23940923409jsdfjwekjrj234urkj90349i23093909
+jwt.expiration=86400000
+
+# Swagger/OpenAPI Configuration
+springdoc.api-docs.path=/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+springdoc.swagger-ui.enabled=true
+
+# Logging
+logging.level.com.moviereservation.auth=DEBUG
+
+# Actuator
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.show-details=always
+
+# Feign Client Configuration
+spring.cloud.openfeign.client.config.default.connectTimeout=5000
+spring.cloud.openfeign.client.config.default.readTimeout=5000

@@ -1,0 +1,4 @@
+CREATE DATABASE user_db;
+CREATE DATABASE movie_db;
+CREATE DATABASE theater_db;
+CREATE DATABASE booking_db;

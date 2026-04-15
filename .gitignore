@@ -1,0 +1,71 @@
+# Compiled class file
+*.class
+
+# Log files and temporary data
+*.log
+*.txt
+*.json
+!**/*.java
+!**/*.xml
+!**/*.yml
+!**/*.properties
+
+# Specific log/data files found in root
+auth500.txt
+autherror.txt
+booking_last.txt
+eureka.json
+eureka_utf8.json
+gateway.log
+logs.txt
+logs/
+
+# Package Files #
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs
+hs_err_pid*
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.restore
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEA
+.idea/
+*.iml
+*.iws
+
+# Eclipse
+.settings/
+.classpath
+.project
+.factorypath
+
+# VS Code
+.vscode/
+
+# Local configuration - IGNORE REAL SECRETS
+**/application.properties
+**/application-docker.yml
+**/application.yml
+
+# ALLOW EXAMPLES
+!**/application.properties.example
+!**/application.yml.example
+
+# Docker
+.docker/
