@@ -107,36 +107,39 @@ public class BookingServiceImpl implements BookingService {
             throw new InvalidBookingException("Failed to reserve seats: " + e.getMessage());
         }
 
-        // 7. Create the booking record and calculate tiered prices
-        BigDecimal totalAmount = BigDecimal.ZERO;
-        String configJson = (String) showtimeData.get("seatLayoutConfig");
-        
-        if (configJson != null && !configJson.trim().isEmpty() && !requestedSeats.isEmpty()) {
-            try {
-                ObjectMapper mapper = new ObjectMapper();
-                JsonNode root = mapper.readTree(configJson);
-                if (root.has("layout")) {
-                    for (String seat : requestedSeats) {
-                        String rowChar = seat.replaceAll("[0-9]", "");
-                        BigDecimal seatPrice = pricePerSeat;
-                        for (JsonNode rowNode : root.get("layout")) {
-                            if (rowNode.get("row").asText().equals(rowChar)) {
-                                if (rowNode.has("priceOffset")) {
-                                    seatPrice = seatPrice.add(BigDecimal.valueOf(rowNode.get("priceOffset").asDouble()));
-                                }
-                                break;
-                            }
-                        }
-                        totalAmount = totalAmount.add(seatPrice);
-                    }
-                } else {
-                    totalAmount = pricePerSeat.multiply(BigDecimal.valueOf(requestDto.numberOfSeats()));
-                }
-            } catch (Exception e) {
-                totalAmount = pricePerSeat.multiply(BigDecimal.valueOf(requestDto.numberOfSeats()));
-            }
+        // 7. Calculate total — prefer frontend-provided amount (uses accurate category pricing),
+        //    fall back to backend calculation using priceOffset from seatLayoutConfig
+        BigDecimal totalAmount;
+        if (requestDto.totalAmount() != null && requestDto.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
+            totalAmount = requestDto.totalAmount().setScale(2, RoundingMode.HALF_UP);
+            log.info("Using frontend-calculated totalAmount: {}", totalAmount);
         } else {
-             totalAmount = pricePerSeat.multiply(BigDecimal.valueOf(requestDto.numberOfSeats()));
+            totalAmount = pricePerSeat.multiply(BigDecimal.valueOf(requestDto.numberOfSeats()));
+            String configJson = (String) showtimeData.get("seatLayoutConfig");
+            if (configJson != null && !configJson.trim().isEmpty() && !requestedSeats.isEmpty()) {
+                try {
+                    ObjectMapper mapper = new ObjectMapper();
+                    JsonNode root = mapper.readTree(configJson);
+                    if (root.has("layout")) {
+                        totalAmount = BigDecimal.ZERO;
+                        for (String seat : requestedSeats) {
+                            String rowChar = seat.replaceAll("[0-9]", "");
+                            BigDecimal seatPrice = pricePerSeat;
+                            for (JsonNode rowNode : root.get("layout")) {
+                                if (rowNode.get("row").asText().equals(rowChar)) {
+                                    if (rowNode.has("priceOffset")) {
+                                        seatPrice = seatPrice.add(BigDecimal.valueOf(rowNode.get("priceOffset").asDouble()));
+                                    }
+                                    break;
+                                }
+                            }
+                            totalAmount = totalAmount.add(seatPrice);
+                        }
+                    }
+                } catch (Exception e) {
+                    log.warn("Failed to parse seatLayoutConfig, using base price: {}", e.getMessage());
+                }
+            }
         }
 
         boolean isBoxOffice = "OFFLINE_BOXOFFICE".equalsIgnoreCase(requestDto.specialRequests());

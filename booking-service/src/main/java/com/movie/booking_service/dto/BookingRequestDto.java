@@ -1,6 +1,7 @@
 package com.movie.booking_service.dto;
 
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 
 public record BookingRequestDto(
 
@@ -16,6 +17,9 @@ public record BookingRequestDto(
         Integer numberOfSeats,
 
         String seatNumbers,
+
+        // Optional: frontend-calculated total using per-category seat prices
+        BigDecimal totalAmount,
 
         String specialRequests
 ) {}
